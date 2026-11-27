@@ -53,6 +53,20 @@ go run scripts/gen.go --check
 npm run package
 ```
 
+## Automated Publishing (Visual Studio Marketplace)
+
+`.github/workflows/publish.yml` publishes via [Visual Studio Marketplace Trusted Publishing (OIDC)](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#publish-with-github-actions-and-trusted-publishing) — no PAT secret required.
+
+### One-Time Marketplace Policy Setup
+
+1. Open the [Visual Studio Marketplace publisher management page](https://marketplace.visualstudio.com/manage) for `sharkkhq`.
+2. Go to **Trusted Publishing → Create**:
+   - **Repository owner:** `sharkkhq`
+   - **Repository:** `kyogre-hl`
+   - **Workflow:** `publish.yml`
+   - **Environment:** *(leave empty)*
+3. Push a matching version tag (e.g. `git tag v0.1.0 && git push origin v0.1.0`) or run **Publish Extension** manually from the Actions tab.
+
 ## License
 
 MIT

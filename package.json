@@ -54,6 +54,6 @@
   "scripts": {
     "build": "go run scripts/gen.go",
     "check": "go run scripts/gen.go --check",
-    "package": "npx --yes @vscode/vsce package"
+    "package": "npx --yes @vscode/vsce package --no-dependencies"
   }
 }
