@@ -18,7 +18,7 @@ code --install-extension kyogre-hl-0.1.0.vsix
 **Local dev symlink:**
 
 ```bash
-ln -s /path/to/kyogre-hl ~/.vscode/extensions/sharkkhq.kyogre-hl-0.1.0
+ln -s /path/to/kyogre-hl ~/.vscode/extensions/sharkk.kyogre-hl-0.1.0
 ```
 
 Reload the window and open any `.asm` file.
@@ -59,7 +59,7 @@ npm run package
 
 ### One-Time Marketplace Policy Setup
 
-1. Open the [Visual Studio Marketplace publisher management page](https://marketplace.visualstudio.com/manage) for `sharkkhq`.
+1. Open the [Visual Studio Marketplace publisher management page](https://marketplace.visualstudio.com/manage) for `sharkk`.
 2. Go to **Trusted Publishing → Create**:
    - **Repository owner:** `sharkkhq`
    - **Repository:** `kyogre-hl`

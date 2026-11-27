@@ -3,7 +3,7 @@
   "displayName": "Kyogre Highlighter",
   "description": "Syntax highlighting for Kyogre assembly (.asm) — x86 (16/32/64-bit), AArch64, contracts, and scoped extensions.",
   "version": "0.1.0",
-  "publisher": "sharkkhq",
+  "publisher": "sharkk",
   "license": "MIT",
   "repository": {
     "type": "git",
