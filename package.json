@@ -1,0 +1,59 @@
+{
+  "name": "kyogre-hl",
+  "displayName": "Kyogre Highlighter",
+  "description": "Syntax highlighting for Kyogre assembly (.asm) — x86 (16/32/64-bit), AArch64, contracts, and scoped extensions.",
+  "version": "0.1.0",
+  "publisher": "sharkkhq",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sharkkhq/kyogre-hl.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sharkkhq/kyogre-hl/issues"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "kyogre",
+    "asm",
+    "assembly",
+    "x86",
+    "x86-64",
+    "aarch64",
+    "arm64",
+    "syntax"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "kyogre",
+        "aliases": [
+          "Kyogre Assembly",
+          "Kyogre",
+          "kyogre"
+        ],
+        "extensions": [
+          ".asm"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "kyogre",
+        "scopeName": "source.kyogre",
+        "path": "./syntaxes/kyogre.tmLanguage.json"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "go run scripts/gen.go",
+    "check": "go run scripts/gen.go --check",
+    "package": "npx --yes @vscode/vsce package"
+  }
+}

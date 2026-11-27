@@ -1,0 +1,37 @@
+{
+  "comments": {
+    "lineComment": "//",
+    "blockComment": ["/*", "*/"]
+  },
+  "brackets": [
+    ["[", "]"],
+    ["(", ")"],
+    ["{", "}"]
+  ],
+  "autoClosingPairs": [
+    { "open": "[", "close": "]" },
+    { "open": "(", "close": ")" },
+    { "open": "{", "close": "}" },
+    { "open": "\"", "close": "\"", "notIn": ["string", "comment"] },
+    { "open": "'", "close": "'", "notIn": ["string", "comment"] },
+    { "open": "/*", "close": " */", "notIn": ["string"] }
+  ],
+  "surroundingPairs": [
+    ["[", "]"],
+    ["(", ")"],
+    ["{", "}"],
+    ["\"", "\""],
+    ["'", "'"]
+  ],
+  "folding": {
+    "markers": {
+      "start": "^\\s*(?:struct|enum|contract|region|frame|if_arch|if_const|do|if|while|repeat|match)\\b",
+      "end": "^\\s*(?:end|until)\\b"
+    }
+  },
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*(?:struct|enum|contract|region|frame|if_arch|elseif_arch|if_const|elseif_const|do|if|elseif|else|while|repeat|match|when)\\b.*$",
+    "decreaseIndentPattern": "^\\s*(?:end|else|elseif|elseif_arch|elseif_const|until|when)\\b.*$"
+  },
+  "wordPattern": "\\.?[A-Za-z_][A-Za-z0-9_]*"
+}
