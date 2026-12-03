@@ -3,5 +3,5 @@
 .gitignore
 scripts/**
 test/**
-syntaxes/kyogre.tmLanguage
+syntaxes/*.tmLanguage
 *.vsix

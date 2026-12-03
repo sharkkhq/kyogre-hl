@@ -12,12 +12,26 @@ import (
 	"strings"
 )
 
-const (
-	grammarJSONPath = "syntaxes/kyogre.tmLanguage.json"
-	grammarPlist    = "syntaxes/kyogre.tmLanguage"
-	pkgJSONPath     = "package.json"
-	langCfgPath     = "language-configuration.json"
-)
+const pkgJSONPath = "package.json"
+
+type manifest struct {
+	Name        string `json:"name"`
+	DisplayName string `json:"displayName"`
+	Version     string `json:"version"`
+	Publisher   string `json:"publisher"`
+	Contributes struct {
+		Languages []struct {
+			ID            string   `json:"id"`
+			Extensions    []string `json:"extensions"`
+			Configuration string   `json:"configuration"`
+		} `json:"languages"`
+		Grammars []struct {
+			Language  string `json:"language"`
+			ScopeName string `json:"scopeName"`
+			Path      string `json:"path"`
+		} `json:"grammars"`
+	} `json:"contributes"`
+}
 
 func main() {
 	check := flag.Bool("check", false, "verify generated files are up to date without writing")
@@ -30,45 +44,69 @@ func main() {
 }
 
 func run(check bool) error {
-	rawGrammar, err := os.ReadFile(grammarJSONPath)
+	pkg, err := loadAndValidateManifest()
 	if err != nil {
-		return err
-	}
-	var grammar map[string]any
-	if err := json.Unmarshal(rawGrammar, &grammar); err != nil {
-		return fmt.Errorf("parse %s: %w", grammarJSONPath, err)
-	}
-	if err := validateGrammar(grammar); err != nil {
-		return err
-	}
-	if err := validateManifest(); err != nil {
-		return err
-	}
-	if err := validateJSON(langCfgPath); err != nil {
 		return err
 	}
 
-	plistBytes, err := renderPlist(grammar)
-	if err != nil {
-		return err
+	knownScopes := make(map[string]bool, len(pkg.Contributes.Grammars))
+	for _, g := range pkg.Contributes.Grammars {
+		knownScopes[g.ScopeName] = true
+	}
+
+	for _, l := range pkg.Contributes.Languages {
+		if err := validateJSON(filepath.Clean(l.Configuration)); err != nil {
+			return err
+		}
+	}
+
+	for _, gDecl := range pkg.Contributes.Grammars {
+		jsonPath := filepath.Clean(gDecl.Path)
+		plistPath := strings.TrimSuffix(jsonPath, ".json")
+		if plistPath == jsonPath {
+			return fmt.Errorf("grammar path %s does not end with .json", jsonPath)
+		}
+
+		rawGrammar, err := os.ReadFile(jsonPath)
+		if err != nil {
+			return err
+		}
+		var grammar map[string]any
+		if err := json.Unmarshal(rawGrammar, &grammar); err != nil {
+			return fmt.Errorf("parse %s: %w", jsonPath, err)
+		}
+		if err := validateGrammar(jsonPath, gDecl.ScopeName, grammar, knownScopes); err != nil {
+			return err
+		}
+
+		plistBytes, err := renderPlist(grammar)
+		if err != nil {
+			return err
+		}
+
+		if check {
+			existing, err := os.ReadFile(plistPath)
+			if err != nil {
+				return fmt.Errorf("read %s: %w (run `go run scripts/gen.go`)", plistPath, err)
+			}
+			if !bytes.Equal(existing, plistBytes) {
+				return fmt.Errorf("%s is out of date; run `go run scripts/gen.go`", plistPath)
+			}
+		} else {
+			if err := os.WriteFile(plistPath, plistBytes, 0o644); err != nil {
+				return err
+			}
+			fmt.Printf("Generated %s (%d bytes)\n", plistPath, len(plistBytes))
+		}
 	}
 
 	if check {
-		existing, err := os.ReadFile(grammarPlist)
-		if err != nil {
-			return fmt.Errorf("read %s: %w (run `go run scripts/gen.go`)", grammarPlist, err)
-		}
-		if !bytes.Equal(existing, plistBytes) {
-			return fmt.Errorf("%s is out of date; run `go run scripts/gen.go`", grammarPlist)
-		}
-		fmt.Println("OK: manifest, language-configuration, grammar JSON, and plist are valid and in sync.")
-		return nil
+		fmt.Printf("OK: manifest, %d language configuration(s), and %d grammar(s) + plist(s) are valid and in sync.\n",
+			len(pkg.Contributes.Languages), len(pkg.Contributes.Grammars))
+	} else {
+		fmt.Printf("Validated %s (%d language(s), %d grammar(s)).\n",
+			pkgJSONPath, len(pkg.Contributes.Languages), len(pkg.Contributes.Grammars))
 	}
-
-	if err := os.WriteFile(grammarPlist, plistBytes, 0o644); err != nil {
-		return err
-	}
-	fmt.Printf("Generated %s (%d bytes) and validated extension metadata.\n", grammarPlist, len(plistBytes))
 	return nil
 }
 
@@ -84,68 +122,66 @@ func validateJSON(path string) error {
 	return nil
 }
 
-func validateManifest() error {
+func loadAndValidateManifest() (*manifest, error) {
 	b, err := os.ReadFile(pkgJSONPath)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	var pkg struct {
-		Name        string `json:"name"`
-		DisplayName string `json:"displayName"`
-		Version     string `json:"version"`
-		Publisher   string `json:"publisher"`
-		Contributes struct {
-			Languages []struct {
-				ID            string   `json:"id"`
-				Extensions    []string `json:"extensions"`
-				Configuration string   `json:"configuration"`
-			} `json:"languages"`
-			Grammars []struct {
-				Language  string `json:"language"`
-				ScopeName string `json:"scopeName"`
-				Path      string `json:"path"`
-			} `json:"grammars"`
-		} `json:"contributes"`
-	}
+	var pkg manifest
 	if err := json.Unmarshal(b, &pkg); err != nil {
-		return fmt.Errorf("parse %s: %w", pkgJSONPath, err)
+		return nil, fmt.Errorf("parse %s: %w", pkgJSONPath, err)
 	}
 	if pkg.Name == "" || pkg.DisplayName == "" || pkg.Version == "" || pkg.Publisher == "" {
-		return fmt.Errorf("%s missing required metadata fields", pkgJSONPath)
+		return nil, fmt.Errorf("%s missing required metadata fields", pkgJSONPath)
 	}
 	if len(pkg.Contributes.Languages) == 0 || len(pkg.Contributes.Grammars) == 0 {
-		return fmt.Errorf("%s must declare contributes.languages and contributes.grammars", pkgJSONPath)
+		return nil, fmt.Errorf("%s must declare contributes.languages and contributes.grammars", pkgJSONPath)
 	}
+	langIDs := make(map[string]bool, len(pkg.Contributes.Languages))
 	for _, l := range pkg.Contributes.Languages {
+		if l.ID == "" || len(l.Extensions) == 0 {
+			return nil, fmt.Errorf("%s has language missing id or extensions", pkgJSONPath)
+		}
+		langIDs[l.ID] = true
 		if _, err := os.Stat(filepath.Clean(l.Configuration)); err != nil {
-			return fmt.Errorf("missing language configuration %s: %w", l.Configuration, err)
+			return nil, fmt.Errorf("missing language configuration %s: %w", l.Configuration, err)
 		}
 	}
 	for _, g := range pkg.Contributes.Grammars {
+		if g.Language == "" || g.ScopeName == "" || g.Path == "" {
+			return nil, fmt.Errorf("%s has grammar missing language, scopeName, or path", pkgJSONPath)
+		}
+		if !langIDs[g.Language] {
+			return nil, fmt.Errorf("%s grammar %s references undeclared language %q", pkgJSONPath, g.ScopeName, g.Language)
+		}
 		if _, err := os.Stat(filepath.Clean(g.Path)); err != nil {
-			return fmt.Errorf("missing grammar %s: %w", g.Path, err)
+			return nil, fmt.Errorf("missing grammar %s: %w", g.Path, err)
 		}
 	}
-	return nil
+	return &pkg, nil
 }
 
-func validateGrammar(g map[string]any) error {
-	if g["scopeName"] != "source.kyogre" {
-		return fmt.Errorf("unexpected scopeName: %v", g["scopeName"])
+func validateGrammar(path, expectedScope string, g map[string]any, knownScopes map[string]bool) error {
+	if g["scopeName"] != expectedScope {
+		return fmt.Errorf("%s: unexpected scopeName %v (want %s)", path, g["scopeName"], expectedScope)
 	}
 	repo, ok := g["repository"].(map[string]any)
 	if !ok {
-		return fmt.Errorf("missing repository object")
+		return fmt.Errorf("%s: missing repository object", path)
 	}
-	// Verify every #include target exists in repository.
+	// Verify every #include target exists in repository and cross-grammar includes resolve.
 	var checkIncludes func(any) error
 	checkIncludes = func(node any) error {
 		switch v := node.(type) {
 		case map[string]any:
-			if inc, ok := v["include"].(string); ok && strings.HasPrefix(inc, "#") {
-				key := strings.TrimPrefix(inc, "#")
-				if _, exists := repo[key]; !exists {
-					return fmt.Errorf("unresolved repository include: %s", inc)
+			if inc, ok := v["include"].(string); ok {
+				if strings.HasPrefix(inc, "#") {
+					key := strings.TrimPrefix(inc, "#")
+					if _, exists := repo[key]; !exists {
+						return fmt.Errorf("%s: unresolved repository include %s", path, inc)
+					}
+				} else if inc != "$self" && inc != "$base" && !knownScopes[inc] {
+					return fmt.Errorf("%s: unknown external grammar include %s", path, inc)
 				}
 			}
 			for _, child := range v {
