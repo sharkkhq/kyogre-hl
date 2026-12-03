@@ -32,6 +32,10 @@
 		</dict>
 		<dict>
 			<key>include</key>
+			<string>#dll-import-block</string>
+		</dict>
+		<dict>
+			<key>include</key>
 			<string>#frame-header</string>
 		</dict>
 		<dict>
@@ -61,6 +65,10 @@
 		<dict>
 			<key>include</key>
 			<string>#label-definitions</string>
+		</dict>
+		<dict>
+			<key>include</key>
+			<string>#abi-gpu-symbols</string>
 		</dict>
 		<dict>
 			<key>include</key>
@@ -101,6 +109,78 @@
 	</array>
 	<key>repository</key>
 	<dict>
+		<key>abi-gpu-symbols</key>
+		<dict>
+			<key>patterns</key>
+			<array>
+				<dict>
+					<key>captures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>support.class.abi.kyogre</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>punctuation.accessor.kyogre</string>
+						</dict>
+						<key>3</key>
+						<dict>
+							<key>name</key>
+							<string>variable.other.register.abi.kyogre</string>
+						</dict>
+					</dict>
+					<key>match</key>
+					<string>(?&lt;![A-Za-z0-9_.])(abi)(\.)(arg[0-7]|ret[01]|farg[0-7]|fret[01]|s[0-9]|fs[0-9]|t[01]|lr|volatile_gp|volatile|callee_saved_gp|callee_saved_vec)(?![A-Za-z0-9_])</string>
+				</dict>
+				<dict>
+					<key>captures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>support.class.abi.kyogre</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>punctuation.accessor.kyogre</string>
+						</dict>
+						<key>3</key>
+						<dict>
+							<key>name</key>
+							<string>support.constant.abi.kyogre</string>
+						</dict>
+					</dict>
+					<key>match</key>
+					<string>(?&lt;![A-Za-z0-9_.])(abi)(\.)(SHADOW_SIZE|STACK_ALIGN|PTR_SIZE|LONG_SIZE|INT_ARGS|FP_ARGS|RED_ZONE|IS_WINDOWS|IS_LP64)(?![A-Za-z0-9_])</string>
+				</dict>
+				<dict>
+					<key>captures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>support.class.gpu.kyogre</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>punctuation.accessor.kyogre</string>
+						</dict>
+						<key>3</key>
+						<dict>
+							<key>name</key>
+							<string>support.constant.gpu.kyogre</string>
+						</dict>
+					</dict>
+					<key>match</key>
+					<string>(?&lt;![A-Za-z0-9_.])(gpu)(\.)(target|SHADER_ALIGN|TEX_PITCH_ALIGN|DEPTH_ALIGN|MIN_BUF_ALIGN|WAVE_SIZE|MAX_WG_SIZE|TEX_SLOT_BYTES|IS_AMD|IS_ADRENO|IS_SPIRV|TARGET_ID)(?![A-Za-z0-9_])</string>
+				</dict>
+			</array>
+		</dict>
 		<key>comments</key>
 		<dict>
 			<key>patterns</key>
@@ -125,7 +205,7 @@
 						</dict>
 					</dict>
 					<key>match</key>
-					<string>(//)(?:\s*(advise:ignore)\s+([A-Za-z0-9_-]+))?.*$</string>
+					<string>(//)(?:\s*(advise:(?:ignore|contract|callback|vtable|jumptable))\s+([A-Za-z0-9_.-]+))?.*$</string>
 					<key>name</key>
 					<string>comment.line.double-slash.kyogre</string>
 				</dict>
@@ -177,8 +257,42 @@
 					<string>(?i)^\s*\b(if_arch|elseif_arch)\s+(x86_64|x86_32|x86_16|x86|amd64|aarch64|arm64)\b</string>
 				</dict>
 				<dict>
+					<key>captures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>keyword.control.directive.kyogre</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>support.constant.abi.kyogre</string>
+						</dict>
+					</dict>
 					<key>match</key>
-					<string>(?i)^\s*\b(?:if_arch|elseif_arch|if_const|elseif_const)\b(?!\s*:)</string>
+					<string>(?i)^\s*\b(if_abi|elseif_abi)\s+(sysv_x64|win64_x64|darwin_x64|aapcs64|win64_a64|darwin_a64|linux_x86_64|sysv_amd64|windows_x86_64|macos_x86_64|linux_aarch64|sysv_aarch64|windows_aarch64|win_arm64|macos_aarch64|sysv|linux|win64|windows|darwin|macos|lp64|llp64|none)\b</string>
+				</dict>
+				<dict>
+					<key>captures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>keyword.control.directive.kyogre</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>support.constant.gpu.kyogre</string>
+						</dict>
+					</dict>
+					<key>match</key>
+					<string>(?i)^\s*\b(if_gpu|elseif_gpu)\s+(adreno_a7xx|amd_rdna2|amd_rdna3|spirv10|shader_ir|adreno|a7xx|rdna2|gfx1030|rdna3|gfx1100|spirv|vulkan|amd|rdna|ir|none)\b</string>
+				</dict>
+				<dict>
+					<key>match</key>
+					<string>(?i)^\s*\b(?:if_arch|elseif_arch|if_abi|elseif_abi|if_gpu|elseif_gpu|if_const|elseif_const)\b(?!\s*:)</string>
 					<key>name</key>
 					<string>keyword.control.directive.kyogre</string>
 				</dict>
@@ -234,7 +348,7 @@
 						</dict>
 					</dict>
 					<key>match</key>
-					<string>(?i)^\s*\b(inputs|outputs|clobbers|stack_max|stack_net|noreturn)\b</string>
+					<string>(?i)^\s*\b(inputs|outputs|clobbers|stack_max|stack_net|noreturn|callback)\b</string>
 				</dict>
 				<dict>
 					<key>match</key>
@@ -247,6 +361,10 @@
 					<string>(?i)(?&lt;![A-Za-z0-9_.])flags(?![A-Za-z0-9_])</string>
 					<key>name</key>
 					<string>variable.language.flags.kyogre</string>
+				</dict>
+				<dict>
+					<key>include</key>
+					<string>#abi-gpu-symbols</string>
 				</dict>
 				<dict>
 					<key>include</key>
@@ -267,6 +385,62 @@
 				<dict>
 					<key>include</key>
 					<string>#operators</string>
+				</dict>
+			</array>
+		</dict>
+		<key>dll-import-block</key>
+		<dict>
+			<key>begin</key>
+			<string>(?i)^\s*\b(dll_import)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(,)</string>
+			<key>beginCaptures</key>
+			<dict>
+				<key>1</key>
+				<dict>
+					<key>name</key>
+					<string>keyword.control.directive.kyogre</string>
+				</dict>
+				<key>2</key>
+				<dict>
+					<key>name</key>
+					<string>entity.name.section.kyogre</string>
+				</dict>
+				<key>3</key>
+				<dict>
+					<key>name</key>
+					<string>punctuation.separator.comma.kyogre</string>
+				</dict>
+			</dict>
+			<key>end</key>
+			<string>(?i)^\s*\b(end)\b</string>
+			<key>endCaptures</key>
+			<dict>
+				<key>1</key>
+				<dict>
+					<key>name</key>
+					<string>keyword.control.end.kyogre</string>
+				</dict>
+			</dict>
+			<key>patterns</key>
+			<array>
+				<dict>
+					<key>include</key>
+					<string>#comments</string>
+				</dict>
+				<dict>
+					<key>include</key>
+					<string>#strings</string>
+				</dict>
+				<dict>
+					<key>captures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>entity.name.function.kyogre</string>
+						</dict>
+					</dict>
+					<key>match</key>
+					<string>^\s*([A-Za-z_][A-Za-z0-9_]*)\b</string>
 				</dict>
 			</array>
 		</dict>
@@ -374,6 +548,10 @@
 				</dict>
 				<dict>
 					<key>include</key>
+					<string>#abi-gpu-symbols</string>
+				</dict>
+				<dict>
+					<key>include</key>
 					<string>#primitive-types</string>
 				</dict>
 				<dict>
@@ -429,7 +607,7 @@
 				</dict>
 			</dict>
 			<key>match</key>
-			<string>(?i)^\s*(?:(?:(\.[A-Za-z_][A-Za-z0-9_]*)|([A-Za-z_][A-Za-z0-9_]*))(:)\s*)?(?:(lock|rep(?:e|z|ne|nz)?|a(?:16|32|64)|o(?:16|32|64))\s+)*(b\.(?:eq|ne|cs|hs|cc|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al|nv)|(?:j|cmov|set)(?:no|nae|nb|ae|nc|nz|ne|be|na|nbe|ns|pe|np|po|nge|nl|ge|le|ng|nle|o|b|c|z|e|a|s|p|l|g)|v(?:zero(?:all|upper)|broadcasts[sd]|pbroadcast[bwdq]|extract[fi]128|insert[fi]128|perm(?:2[fi]128|[dq])|fn?m(?:add|sub)(?:132|213|231)[ps][sd])|v?(?:mov(?:ap|up|lp|hp|lh|hl|dq|s|d)[sdau]?|mov(?:msk[ps][sd]|d|q)|pmovmskb|add[ps][sd]|sub[ps][sd]|mul[ps][sd]|div[ps][sd]|sqrt[ps][sd]|rcp[ps]s|rsqrt[ps]s|min[ps][sd]|max[ps][sd]|andn?p[sd]|orp[sd]|xorp[sd]|u?comis[sd]|cmp[ps][sd]|haddp[sd]|hsubp[sd]|dpp[sd]|blendp[sd]|round[ps][sd]|shufp[sd]|unpck[lh]p[sd]|cvtt?(?:dq2p[sd]|p[sd]2dq|pd2ps|ps2pd|sd2ss|ss2sd)|p(?:add(?:u?s)?[bwdq]|sub(?:u?s)?[bwdq]|mul(?:l[wd]|hw|huw|udq)|maddwd|andn?|or|xor|abs[bwd]|min[su][bwd]|max[su][bwd]|cmpeq[bwdq]|cmpgt[bwdq]|ack[su]s(?:wb|dw)|unpck[lh](?:bw|wd|dq|qdq)|shuf(?:[bd]|hw|lw)|alignr|blendw|test|sadbw))|mov(?:sxd|sx|zx|i|k|n|z)?|add(?:s|p|v)?|adc(?:s)?|sub(?:s)?|sbc(?:s)?|ngc(?:s)?|neg(?:s)?|cmp|cmn|and(?:s)?|bic(?:s)?|orr|orn|or|eor|eon|xor|tst|test|mvn|not|adr(?:p)?|lsl(?:v)?|lsr(?:v)?|asr(?:v)?|ror(?:v)?|rol|rcl|rcr|sal|shl(?:d)?|shr(?:d)?|extr|bfm|sbfm|ubfm|bfi|bfxil|sbfiz|sbfx|ubfiz|ubfx|sxt[bhw]|uxt[bh]|rbit|rev(?:16|32|64)?|clz|cls|cnt|mul|imul|mneg|madd|msub|smull|smnegl|smulh|umull|umnegl|umulh|div|idiv|sdiv|udiv|csel|csinc|csinv|csneg|cset(?:m)?|cinc|cinv|cneg|ccmp|ccmn|ldr(?:sb|sh|sw|b|h)?|ldur(?:sb|sh|sw|b|h)?|ldp(?:sw)?|ldnp|str(?:b|h)?|stur(?:b|h)?|stp|stnp|ldar(?:b|h)?|stlr(?:b|h)?|ldxr(?:b|h)?|ldaxr|stxr(?:b|h)?|stlxr|ld1|st1|bl(?:r)?|br|b|cbn?z|tbn?z|ret(?:n|f)?|eret|iret(?:[wdq])?|jmp|call|loop(?:e|z|ne|nz)?|j[er]?cxz|lea|push(?:a|ad|f|fd|fq)?|pop(?:a|ad|f|fd|fq|cnt)?|leave|xchg|xadd|cmpxchg|inc|dec|bt[crs]?|bs[fr]|bswap|lzcnt|tzcnt|cbw|cwde|cdq(?:e)?|cwd|cqo|clc|stc|cmc|cld|std|cli|sti|lahf|sahf|xlat(?:b)?|(?:movs|cmps|scas|lods|stos)[bwdq]|(?:ins|outs)[bwd]|in|out|nop|pause|hlt|ud2|brk|svc|hvc|smc|yield|wfe|wfi|sev(?:l)?|isb|dsb|dmb|clrex|mrs|msr|cpuid|rdtsc(?:p)?|rdmsr|wrmsr|rdpmc|xgetbv|syscall|sysret(?:q)?|sysenter|sysexit|swapgs|lfence|sfence|mfence|invd|wbinvd|invlpg|clts|lgdt|sgdt|lidt|sidt|lldt|sldt|ltr|int3?|into|endbr(?:32|64)|fmov|fadd(?:p)?|fsub|fmul|fdiv|fn?m(?:add|sub)|fml[as]|fmax(?:nm)?|fmin(?:nm)?|fabs|fneg|fsqrt|fcmp(?:e)?|fcsel|fcvt(?:z[su])?|scvtf|ucvtf|frint[mnpz]|fcm(?:eq|ge|gt)|dup|ins|umov|smov|abs|bit|bif|bsl|cm(?:eq|ge|gt|hi|hs|le|lt|tst)|mla|mls|[su](?:max|min)v?|[su]q(?:add|sub)|[su]shl|[su]shr|sli|sri|ext|tbl|trn[12]|uzp[12]|zip[12])\b(?!\s*(?:[+\-&amp;|]?=|&lt;&lt;=|&gt;&gt;=|:))</string>
+			<string>(?i)^\s*(?:(?:(\.[A-Za-z_][A-Za-z0-9_]*)|([A-Za-z_][A-Za-z0-9_]*))(:)\s*)?(?:(lock|rep(?:e|z|ne|nz)?|a(?:16|32|64)|o(?:16|32|64))\s+)*(b\.(?:eq|ne|cs|hs|cc|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al|nv)|(?:j|cmov|set)(?:no|nae|nb|ae|nc|nz|ne|be|na|nbe|ns|pe|np|po|nge|nl|ge|le|ng|nle|o|b|c|z|e|a|s|p|l|g)|v(?:zero(?:all|upper)|broadcasts[sd]|pbroadcast[bwdq]|extract[fi]128|insert[fi]128|perm(?:2[fi]128|[dq])|fn?m(?:add|sub)(?:132|213|231)[ps][sd])|v?(?:mov(?:ap|up|lp|hp|lh|hl|dq|s|d)[sdau]?|mov(?:msk[ps][sd]|d|q)|pmovmskb|add[ps][sd]|sub[ps][sd]|mul[ps][sd]|div[ps][sd]|sqrt[ps][sd]|rcp[ps]s|rsqrt[ps]s|min[ps][sd]|max[ps][sd]|andn?p[sd]|orp[sd]|xorp[sd]|u?comis[sd]|cmp[ps][sd]|haddp[sd]|hsubp[sd]|dpp[sd]|blendp[sd]|round[ps][sd]|shufp[sd]|unpck[lh]p[sd]|cvtt?(?:dq2p[sd]|p[sd]2dq|pd2ps|ps2pd|sd2ss|ss2sd)|p(?:add(?:u?s)?[bwdq]|sub(?:u?s)?[bwdq]|mul(?:l[wd]|hw|huw|udq)|maddwd|andn?|or|xor|abs[bwd]|min[su][bwd]|max[su][bwd]|cmpeq[bwdq]|cmpgt[bwdq]|ack[su]s(?:wb|dw)|unpck[lh](?:bw|wd|dq|qdq)|shuf(?:[bd]|hw|lw)|alignr|blendw|test|sadbw))|mov(?:sxd|sx|zx|i|k|n|z)?|add(?:s|p|v)?|adc(?:s)?|sub(?:s)?|sbc(?:s)?|ngc(?:s)?|neg(?:s)?|cmp|cmn|and(?:s)?|bic(?:s)?|orr|orn|or|eor|eon|xor|tst|test|mvn|not|adr(?:p)?|lsl(?:v)?|lsr(?:v)?|asr(?:v)?|ror(?:v)?|rol|rcl|rcr|sal|shl(?:d)?|shr(?:d)?|extr|bfm|sbfm|ubfm|bfi|bfxil|sbfiz|sbfx|ubfiz|ubfx|sxt[bhw]|uxt[bh]|rbit|rev(?:16|32|64)?|clz|cls|cnt|mul|imul|mneg|madd|msub|smull|smnegl|smulh|umull|umnegl|umulh|div|idiv|sdiv|udiv|csel|csinc|csinv|csneg|cset(?:m)?|cinc|cinv|cneg|ccmp|ccmn|ldr(?:sb|sh|sw|b|h)?|ldur(?:sb|sh|sw|b|h)?|ldp(?:sw)?|ldnp|str(?:b|h)?|stur(?:b|h)?|stp|stnp|ldar(?:b|h)?|stlr(?:b|h)?|ldxr(?:b|h)?|ldaxr|stxr(?:b|h)?|stlxr|ld1|st1|bl(?:r)?|br|b|cbn?z|tbn?z|ret(?:n|f)?|eret|iret(?:[wdq])?|jmp|call|loop(?:e|z|ne|nz)?|j[er]?cxz|lea|push(?:a|ad|f|fd|fq)?|pop(?:a|ad|f|fd|fq|cnt)?|leave|xchg|xadd|cmpxchg|inc|dec|bt[crs]?|bs[fr]|bswap|lzcnt|tzcnt|cbw|cwde|cdq(?:e)?|cwd|cqo|clc|stc|cmc|cld|std|cli|sti|lahf|sahf|xlat(?:b)?|(?:movs|cmps|scas|lods|stos)[bwdq]|(?:ins|outs)[bwd]|in|out|nop|pause|hlt|ud2|brk|svc|hvc|smc|yield|wfe|wfi|sev(?:l)?|isb|dsb|dmb|clrex|mrs|msr|cpuid|rdtsc(?:p)?|rdmsr|wrmsr|rdpmc|xgetbv|syscall|sysret(?:q)?|sysenter|sysexit|swapgs|lfence|sfence|mfence|invd|wbinvd|invlpg|clts|lgdt|sgdt|lidt|sidt|lldt|sldt|ltr|int3?|into|endbr(?:32|64)|fmov|fadd(?:p)?|fsub|fmul|fdiv|fn?m(?:add|sub)|fml[as]|fmax(?:nm)?|fmin(?:nm)?|fabs|fneg|fsqrt|fcmp(?:e)?|fcsel|fcvt(?:z[su])?|scvtf|ucvtf|frint[mnpz]|fcm(?:eq|ge|gt)|dup|ins|umov|smov|abs|bit|bif|bsl|cm(?:eq|ge|gt|hi|hs|le|lt|tst)|mla|mls|[su](?:max|min)v?|[su]q(?:add|sub)|[su]shl|[su]shr|sli|sri|ext|tbl|trn[12]|uzp[12]|zip[12])\b(?!\s*(?:[+\-&amp;|*~]?=|&lt;&lt;=|&gt;&gt;=|&gt;&gt;&gt;=|:=|:))</string>
 		</dict>
 		<key>label-definitions</key>
 		<dict>
@@ -450,7 +628,7 @@
 						</dict>
 					</dict>
 					<key>match</key>
-					<string>^\s*(\.[A-Za-z_][A-Za-z0-9_]*)(:)</string>
+					<string>^\s*(\.[A-Za-z_][A-Za-z0-9_]*)(:)(?!32\b)</string>
 				</dict>
 				<dict>
 					<key>captures</key>
@@ -467,7 +645,7 @@
 						</dict>
 					</dict>
 					<key>match</key>
-					<string>^\s*([A-Za-z_][A-Za-z0-9_]*)(:)</string>
+					<string>^\s*([A-Za-z_][A-Za-z0-9_]*)(:)(?!32\b)</string>
 				</dict>
 			</array>
 		</dict>
@@ -500,11 +678,11 @@
 						</dict>
 					</dict>
 					<key>match</key>
-					<string>(?i)^\s*(?:(\.[A-Za-z_][A-Za-z0-9_]*)|([A-Za-z_][A-Za-z0-9_]*))(:)\s*(bits|org|byte|cstr|word|dword|qword|f32|f64|fill|align|padto|reserve|emit|assert)\b(?!\s*:)</string>
+					<string>(?i)^\s*(?:(\.[A-Za-z_][A-Za-z0-9_]*)|([A-Za-z_][A-Za-z0-9_]*))(:)\s*(bits|org|byte|cstr|incbin|word|dword|qword|f32|f64|fill|align|padto|reserve|emit|assert)\b(?!\s*:)</string>
 				</dict>
 				<dict>
 					<key>match</key>
-					<string>(?i)^\s*\b(?:bits|org|byte|cstr|word|dword|qword|f32|f64|fill|align|padto|reserve|emit|assert)\b(?!\s*(?:[+\-&amp;|]?=|&lt;&lt;=|&gt;&gt;=|:))</string>
+					<string>(?i)^\s*\b(?:bits|org|byte|cstr|incbin|word|dword|qword|f32|f64|fill|align|padto|reserve|emit|assert)\b(?!\s*(?:[+\-&amp;|*~]?=|&lt;&lt;=|&gt;&gt;=|&gt;&gt;&gt;=|:=|:))</string>
 					<key>name</key>
 					<string>keyword.control.directive.kyogre</string>
 				</dict>
@@ -546,7 +724,7 @@
 						</dict>
 					</dict>
 					<key>match</key>
-					<string>(?i)^\s*(?:(?:(\.[A-Za-z_][A-Za-z0-9_]*)|([A-Za-z_][A-Za-z0-9_]*))(:)\s*)?(addr|ldsym|tail|vcall)\b(?!\s*(?:[+\-&amp;|]?=|&lt;&lt;=|&gt;&gt;=|:))</string>
+					<string>(?i)^\s*(?:(?:(\.[A-Za-z_][A-Za-z0-9_]*)|([A-Za-z_][A-Za-z0-9_]*))(:)\s*)?(addr\.near|addr_stack|addr|ldsym|tail_invoke_ind|tail_invoke|tail|invoke_ind|invoke|vcall|sys_trap)\b(?!\s*(?:[+\-&amp;|*~]?=|&lt;&lt;=|&gt;&gt;=|&gt;&gt;&gt;=|:=|:))</string>
 				</dict>
 				<dict>
 					<key>match</key>
@@ -625,6 +803,74 @@
 						</dict>
 					</array>
 				</dict>
+				<dict>
+					<key>begin</key>
+					<string>(?i)^\s*\b(pin)\s+([A-Za-z_][A-Za-z0-9_]*)\b</string>
+					<key>beginCaptures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>storage.modifier.pin.kyogre</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>variable.other.pin.kyogre</string>
+						</dict>
+					</dict>
+					<key>end</key>
+					<string>$</string>
+					<key>patterns</key>
+					<array>
+						<dict>
+							<key>include</key>
+							<string>#comments</string>
+						</dict>
+						<dict>
+							<key>captures</key>
+							<dict>
+								<key>1</key>
+								<dict>
+									<key>name</key>
+									<string>support.constant.abi.kyogre</string>
+								</dict>
+								<key>2</key>
+								<dict>
+									<key>name</key>
+									<string>punctuation.separator.colon.kyogre</string>
+								</dict>
+							</dict>
+							<key>match</key>
+							<string>(?i)(?&lt;![A-Za-z0-9_.])(sysv_x64|win64_x64|darwin_x64|aapcs64|win64_a64|darwin_a64)(:)</string>
+						</dict>
+						<dict>
+							<key>include</key>
+							<string>#registers</string>
+						</dict>
+						<dict>
+							<key>include</key>
+							<string>#operators</string>
+						</dict>
+					</array>
+				</dict>
+				<dict>
+					<key>captures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>keyword.control.directive.kyogre</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>entity.name.function.alias.kyogre</string>
+						</dict>
+					</dict>
+					<key>match</key>
+					<string>(?i)^\s*\b(alias)\s+([A-Za-z_][A-Za-z0-9_]*)\b</string>
+				</dict>
 			</array>
 		</dict>
 		<key>numbers</key>
@@ -681,13 +927,13 @@
 			<array>
 				<dict>
 					<key>match</key>
-					<string>&lt;=[us]|&gt;=[us]|&lt;[us]|&gt;[us]|==|~=|&lt;=|&gt;=|&lt;|&gt;</string>
+					<string>&lt;=[us]|&gt;=[us]|&lt;[us]|&gt;[us]|==|~=|!=|&lt;=|&gt;=|&lt;|&gt;</string>
 					<key>name</key>
 					<string>keyword.operator.comparison.kyogre</string>
 				</dict>
 				<dict>
 					<key>match</key>
-					<string>&lt;&lt;=|&gt;&gt;=|\+=|-=|&amp;=|\|=|=</string>
+					<string>&gt;&gt;&gt;=|&lt;&lt;=|&gt;&gt;=|:=|\+=|-=|\*=|&amp;=|\|=|=</string>
 					<key>name</key>
 					<string>keyword.operator.assignment.kyogre</string>
 				</dict>
@@ -720,7 +966,7 @@
 		<key>primitive-types</key>
 		<dict>
 			<key>match</key>
-			<string>(?&lt;![A-Za-z0-9_.])(?:u8|u16|u32|u64|i8|i16|i32|i64|f32|f64)(?![A-Za-z0-9_])</string>
+			<string>(?&lt;![A-Za-z0-9_.])(?:u8|u16|u32|u64|i8|i16|i32|i64|f32|f64|ptr|usize|isize|c_long|c_ulong)(?![A-Za-z0-9_])</string>
 			<key>name</key>
 			<string>storage.type.primitive.kyogre</string>
 		</dict>
@@ -757,7 +1003,7 @@
 				</dict>
 				<dict>
 					<key>match</key>
-					<string>(?i)(?&lt;![A-Za-z0-9_.])(?:asimd|sse2|sse41|avx2|avx|fma3)(?![A-Za-z0-9_])</string>
+					<string>(?i)(?&lt;![A-Za-z0-9_.])(?:asimd|sse2|sse41|avx2|avx|fma3|shani)(?![A-Za-z0-9_])</string>
 					<key>name</key>
 					<string>support.constant.cpu-feature.kyogre</string>
 				</dict>
@@ -850,8 +1096,25 @@
 			<key>patterns</key>
 			<array>
 				<dict>
+					<key>captures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>keyword.control.flow.kyogre</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>storage.modifier.portable.kyogre</string>
+						</dict>
+					</dict>
 					<key>match</key>
-					<string>(?&lt;![A-Za-z0-9_.])(?:do|end|if|then|else|elseif|while|repeat|until|match|when|break|continue|goto)(?![A-Za-z0-9_])(?!\s*:)</string>
+					<string>(?&lt;![A-Za-z0-9_.])(do)(?:\s+(portable))?(?![A-Za-z0-9_])(?!\s*:)</string>
+				</dict>
+				<dict>
+					<key>match</key>
+					<string>(?&lt;![A-Za-z0-9_.])(?:end|if|then|else|elseif|while|repeat|until|match|when|break|continue|goto|assert_distinct)(?![A-Za-z0-9_])(?!\s*:)</string>
 					<key>name</key>
 					<string>keyword.control.flow.kyogre</string>
 				</dict>
@@ -863,9 +1126,92 @@
 				</dict>
 				<dict>
 					<key>match</key>
-					<string>(?&lt;![A-Za-z0-9_.])mem(?:8|16|32|64)(?![A-Za-z0-9_])</string>
+					<string>(?&lt;![A-Za-z0-9_.])(?:s?mem(?:8|16|32)|mem64)(?![A-Za-z0-9_])</string>
 					<key>name</key>
 					<string>support.type.memory.kyogre</string>
+				</dict>
+				<dict>
+					<key>match</key>
+					<string>(?&lt;![A-Za-z0-9_.])(?:sext(?:8|16|32)|zext(?:8|16))(?=\s*\()</string>
+					<key>name</key>
+					<string>support.function.builtin.kyogre</string>
+				</dict>
+				<dict>
+					<key>match</key>
+					<string>(?&lt;=\[\s*)stack(?![A-Za-z0-9_])</string>
+					<key>name</key>
+					<string>variable.language.stack.kyogre</string>
+				</dict>
+				<dict>
+					<key>captures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>variable.language.frame.kyogre</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>punctuation.accessor.kyogre</string>
+						</dict>
+						<key>3</key>
+						<dict>
+							<key>name</key>
+							<string>support.constant.frame.kyogre</string>
+						</dict>
+						<key>4</key>
+						<dict>
+							<key>name</key>
+							<string>variable.other.member.kyogre</string>
+						</dict>
+					</dict>
+					<key>match</key>
+					<string>(?&lt;![A-Za-z0-9_.])(frame)(\.)(?:(OUTARGS|LOCALS)|([A-Za-z_][A-Za-z0-9_]*))(?![A-Za-z0-9_])</string>
+				</dict>
+				<dict>
+					<key>captures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>keyword.operator.alias.kyogre</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>variable.other.alias.kyogre</string>
+						</dict>
+						<key>3</key>
+						<dict>
+							<key>name</key>
+							<string>punctuation.separator.colon.kyogre</string>
+						</dict>
+						<key>4</key>
+						<dict>
+							<key>name</key>
+							<string>storage.type.width.kyogre</string>
+						</dict>
+					</dict>
+					<key>match</key>
+					<string>(@)([A-Za-z_][A-Za-z0-9_]*)(?:(:)(32))?(?![A-Za-z0-9_])</string>
+				</dict>
+				<dict>
+					<key>captures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>punctuation.separator.colon.kyogre</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>storage.type.width.kyogre</string>
+						</dict>
+					</dict>
+					<key>match</key>
+					<string>(?&lt;=[A-Za-z0-9_])(:)(32)(?![A-Za-z0-9_])</string>
 				</dict>
 				<dict>
 					<key>captures</key>
@@ -978,7 +1324,7 @@
 		<key>struct-block</key>
 		<dict>
 			<key>begin</key>
-			<string>(?i)^\s*\b(struct)\s+([A-Za-z_][A-Za-z0-9_]*)\b</string>
+			<string>(?i)^\s*\b(struct)\s+([A-Za-z_][A-Za-z0-9_]*)\b(?:\s*(,)\s*(?:(packed)|(layout)\s*(=)\s*(c|abi))\b)?</string>
 			<key>beginCaptures</key>
 			<dict>
 				<key>1</key>
@@ -990,6 +1336,31 @@
 				<dict>
 					<key>name</key>
 					<string>entity.name.type.struct.kyogre</string>
+				</dict>
+				<key>3</key>
+				<dict>
+					<key>name</key>
+					<string>punctuation.separator.comma.kyogre</string>
+				</dict>
+				<key>4</key>
+				<dict>
+					<key>name</key>
+					<string>storage.modifier.packed.kyogre</string>
+				</dict>
+				<key>5</key>
+				<dict>
+					<key>name</key>
+					<string>keyword.other.struct-attr.kyogre</string>
+				</dict>
+				<key>6</key>
+				<dict>
+					<key>name</key>
+					<string>keyword.operator.assignment.kyogre</string>
+				</dict>
+				<key>7</key>
+				<dict>
+					<key>name</key>
+					<string>support.constant.layout.kyogre</string>
 				</dict>
 			</dict>
 			<key>end</key>
