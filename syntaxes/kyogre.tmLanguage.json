@@ -595,8 +595,10 @@
           "match": "(?<![A-Za-z0-9_.])(?:sext(?:8|16|32)|zext(?:8|16))(?=\\s*\\()"
         },
         {
-          "name": "variable.language.stack.kyogre",
-          "match": "(?<=\\[\\s*)stack(?![A-Za-z0-9_])"
+          "match": "(\\[)\\s*(stack)(?![A-Za-z0-9_])",
+          "captures": {
+            "2": { "name": "variable.language.stack.kyogre" }
+          }
         },
         {
           "match": "(?<![A-Za-z0-9_.])(frame)(\\.)(?:(OUTARGS|LOCALS)|([A-Za-z_][A-Za-z0-9_]*))(?![A-Za-z0-9_])",

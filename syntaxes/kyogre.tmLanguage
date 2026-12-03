@@ -1216,10 +1216,16 @@
 					<string>support.function.builtin.kyogre</string>
 				</dict>
 				<dict>
+					<key>captures</key>
+					<dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>variable.language.stack.kyogre</string>
+						</dict>
+					</dict>
 					<key>match</key>
-					<string>(?&lt;=\[\s*)stack(?![A-Za-z0-9_])</string>
-					<key>name</key>
-					<string>variable.language.stack.kyogre</string>
+					<string>(\[)\s*(stack)(?![A-Za-z0-9_])</string>
 				</dict>
 				<dict>
 					<key>captures</key>
