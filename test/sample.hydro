@@ -1,0 +1,125 @@
+// Hydro Highlighter syntax sample
+/* Multi-line block comment covering Hydro structs, enums, pointers,
+   methods, compile-time flow, inline Kyogre assembly, and GPU shaders. */
+
+import "std/types.asm" as types
+
+const TARGET: u64 = 55
+const MASK: u32   = 0xdead_beef
+const BITS: u32   = 0b1010_0101
+
+pin state: *u8 @ sysv_x64:r15, aapcs64:x28
+
+struct Point
+    x: u64
+    y: u64
+end
+
+const assert(sizeof(Point) == 16)
+const assert(alignof(Point) == 8)
+const assert(offsetof(Point, y) == 8)
+
+enum TokKind: u32
+    Int    = 0
+    Ident  = 1
+    LParen = 2
+end
+
+struct PondParams
+    pitch_px:  u32
+    frequency: f32
+    phase:     f32
+end
+
+// Shared CPU + GPU pixel-packing helper
+function rgba8(r: u32, g: u32, b: u32, a: u32): u32
+    return (r & 0xff) | ((g & 0xff) << 8) | ((b & 0xff) << 16) | ((a & 0xff) << 24)
+end
+
+// Method with explicit receiver + multi-return
+function Point.translate(self: *Point, dx: u64, dy: u64): (u64, bool)
+    self.x += dx
+    self.y += dy
+    return self.x + self.y, true
+end
+
+// Inline Kyogre assembly via [=[ ... ]=] raw payload
+function bswap32(x: u32): u32
+    local out: u32
+    asm portable (in(v = x @ abi.arg0), out(r = out @ abi.ret0), clobber()) [=[
+        if_arch x86
+            bswap @v:32
+            @r:32 = @v:32
+        elseif_arch aarch64
+            rev @r:32, @v:32
+        end
+    ]=]
+    return out
+end
+
+// First-class Hydro GPU compute shader
+shader compute pond(edge_aa: bool = false), local=(8, 8, 1), max_vregs=16, fast_fma
+    uniform p: PondParams @ 0
+    buffer writeonly dst: [u32] @ 0
+
+    local x = global_id.x
+    local y = global_id.y
+    local uv = f32x2(x as f32, y as f32) * p.frequency
+    local wave = sin_turn(fract(uv.x + uv.y + p.phase))
+    local crest = wave * 0.5 + 0.5
+
+    const if edge_aa then
+        local w = abs(ddx(wave)) + abs(ddy(wave))
+        crest = max(0.0, crest - w * 0.25)
+    end
+
+    local rgb = f32x3(0.08, 0.24, 0.37) + f32x3(0.27, 0.45, 0.51) * crest
+    local bytes = (clamp(rgb, 0.0, 1.0) * 255.0) as u32x3
+    dst[y * p.pitch_px + x] = rgba8(bytes.r, bytes.g, bytes.b, 0xff)
+end
+
+region shaders
+    align 256
+    pond_aa:   emit pond(edge_aa = true)  as amd_rdna3
+    pond_base: emit pond(edge_aa = false) as gpu.target
+end
+
+extern "c" function write(fd: i32, buf: *const u8, len: usize): isize = "write"
+
+export "c" function hydro_main(): u64
+    local pt: Point = { x = 3, y = 7, ..0 }
+    local sum, ok = pt:translate(4, 6)
+    if not ok or sum ~= 20 then
+        return 1
+    end
+
+    local kind: TokKind = .Int
+    match kind
+    when .Int then
+        sum += 1_000
+    when .Ident, .LParen then
+        sum += 2
+    else
+        return 2
+    end
+
+    const if target.arch == .x86 then
+        sum += bswap32(0x12345678) as u64
+    elseif target.arch == .aarch64 then
+        sum += 1
+    end
+
+    local acc: u64 = 0
+    for i in 0 ..< 10 do
+        if i == 2 then continue end
+        if i == 8 then break end
+        acc += i
+    end
+
+    local ptr: *u64 = &acc
+    local val: u64 = ptr.*
+    if val == 0 and nil == nil then
+        return 0
+    end
+    return TARGET
+end

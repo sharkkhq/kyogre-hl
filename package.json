@@ -1,8 +1,8 @@
 {
   "name": "kyogre-hl",
   "displayName": "Kyogre Highlighter",
-  "description": "Syntax highlighting for Kyogre assembly (.asm) — x86 (16/32/64-bit), AArch64, contracts, and scoped extensions.",
-  "version": "0.1.0",
+  "description": "Syntax highlighting for Kyogre assembly (.asm) and Hydro (.hydro) — x86 (16/32/64-bit, x87, SSE–AVX-512), AArch64, portable CPU assembly, contracts, and portable GPU shaders.",
+  "version": "0.2.0",
   "publisher": "sharkk",
   "license": "MIT",
   "repository": {
@@ -20,8 +20,12 @@
   ],
   "keywords": [
     "kyogre",
+    "hydro",
     "asm",
     "assembly",
+    "shader",
+    "gpu",
+    "spirv",
     "x86",
     "x86-64",
     "aarch64",
