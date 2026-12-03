@@ -76,7 +76,7 @@ shader compute xor_rgba, local=(8, 8, 1), shared=256
     uniform width @ 0
 
     let gx @ v0, gy @ v1, w @ v2, off @ v3
-    let x  @ v4, px @ v5, f @ v6
+    let x  @ v4, g8 @ v5, b16 @ v6, px @ v7, f @ v8
 
     gx  = global_id.x
     gy  = global_id.y
@@ -86,13 +86,16 @@ shader compute xor_rgba, local=(8, 8, 1), shared=256
     off = off << 2
 
     if u32 gx < w then
-        f  = u32_to_f32(gx)
-        f  = fma(f, 0.5, 0.25)
-        f  = fsin_turn(ffract(f))
-        x  = gx ^ gy
-        px = gx | (gy << 8)
-        px = px | (x << 16)
-        px = px | 0xff000000
+        f   = u32_to_f32(gx)
+        f   = fma(f, 0.5, 0.25)
+        f   = ffract(f)
+        f   = fsin_turn(f)
+        x   = gx ^ gy
+        g8  = gy << 8
+        px  = gx | g8
+        b16 = x << 16
+        px  = px | b16
+        px  = px | 0xff000000
         store_shared32 [0], px
         barrier
         store32 fb[off], px
