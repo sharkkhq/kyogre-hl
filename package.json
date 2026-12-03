@@ -41,6 +41,17 @@
           ".asm"
         ],
         "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "hydro",
+        "aliases": [
+          "Hydro",
+          "hydro"
+        ],
+        "extensions": [
+          ".hydro"
+        ],
+        "configuration": "./hydro-language-configuration.json"
       }
     ],
     "grammars": [
@@ -48,6 +59,11 @@
         "language": "kyogre",
         "scopeName": "source.kyogre",
         "path": "./syntaxes/kyogre.tmLanguage.json"
+      },
+      {
+        "language": "hydro",
+        "scopeName": "source.hydro",
+        "path": "./syntaxes/hydro.tmLanguage.json"
       }
     ]
   },

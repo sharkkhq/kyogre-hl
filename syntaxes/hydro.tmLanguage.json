@@ -1,0 +1,400 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Hydro",
+  "scopeName": "source.hydro",
+  "fileTypes": [
+    "hydro"
+  ],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#raw-asm-block" },
+    { "include": "#strings" },
+    { "include": "#declarations" },
+    { "include": "#shader-context" },
+    { "include": "#target-abi-gpu" },
+    { "include": "#types" },
+    { "include": "#builtins" },
+    { "include": "#keywords" },
+    { "include": "#calls" },
+    { "include": "#enum-shorthand" },
+    { "include": "#numbers" },
+    { "include": "#constants" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.hydro",
+          "match": "(//).*$",
+          "captures": {
+            "1": { "name": "punctuation.definition.comment.hydro" }
+          }
+        },
+        {
+          "name": "comment.block.hydro",
+          "begin": "/\\*",
+          "beginCaptures": {
+            "0": { "name": "punctuation.definition.comment.begin.hydro" }
+          },
+          "end": "\\*/",
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.comment.end.hydro" }
+          }
+        }
+      ]
+    },
+    "raw-asm-block": {
+      "name": "meta.embedded.block.kyogre",
+      "begin": "\\[(=+)\\[",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.raw.begin.hydro" }
+      },
+      "end": "\\]\\1\\]",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.raw.end.hydro" }
+      },
+      "patterns": [
+        { "include": "source.kyogre" }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.hydro",
+          "begin": "\"",
+          "beginCaptures": {
+            "0": { "name": "punctuation.definition.string.begin.hydro" }
+          },
+          "end": "\"|$",
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.string.end.hydro" }
+          },
+          "patterns": [
+            {
+              "name": "constant.character.escape.hydro",
+              "match": "\\\\(?:[\\\\\"'nrt0]|x[0-9A-Fa-f]{2})"
+            },
+            {
+              "name": "invalid.illegal.escape.hydro",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.hydro",
+          "begin": "'",
+          "beginCaptures": {
+            "0": { "name": "punctuation.definition.string.begin.hydro" }
+          },
+          "end": "'|$",
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.string.end.hydro" }
+          },
+          "patterns": [
+            {
+              "name": "constant.character.escape.hydro",
+              "match": "\\\\(?:[\\\\\"'nrt0]|x[0-9A-Fa-f]{2})"
+            },
+            {
+              "name": "invalid.illegal.escape.hydro",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "(?<![A-Za-z0-9_.])(const)\\s+(assert)(?=\\s*\\()",
+          "captures": {
+            "1": { "name": "storage.modifier.const.hydro" },
+            "2": { "name": "keyword.control.assert.hydro" }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_.])(const)\\s+(if|for)(?![A-Za-z0-9_])",
+          "captures": {
+            "1": { "name": "storage.modifier.const.hydro" },
+            "2": { "name": "keyword.control.flow.hydro" }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_.])(function)\\s+(?:([A-Za-z_][A-Za-z0-9_]*)(\\.))?([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "storage.type.function.hydro" },
+            "2": { "name": "entity.name.type.hydro" },
+            "3": { "name": "punctuation.accessor.hydro" },
+            "4": { "name": "entity.name.function.hydro" }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_.])(struct)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "storage.type.struct.hydro" },
+            "2": { "name": "entity.name.type.struct.hydro" }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_.])(enum)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "storage.type.enum.hydro" },
+            "2": { "name": "entity.name.type.enum.hydro" }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_.])(shader)\\s+(compute|vertex|fragment)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "storage.type.shader.hydro" },
+            "2": { "name": "keyword.other.shader-stage.hydro" },
+            "3": { "name": "entity.name.function.shader.hydro" }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_.])(region)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "keyword.control.directive.hydro" },
+            "2": { "name": "entity.name.section.hydro" }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_.])(pin)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "storage.modifier.pin.hydro" },
+            "2": { "name": "variable.other.pin.hydro" }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_.])(asm)(?:\\s+(portable))?(?![A-Za-z0-9_])",
+          "captures": {
+            "1": { "name": "keyword.control.asm.hydro" },
+            "2": { "name": "storage.modifier.portable.hydro" }
+          }
+        }
+      ]
+    },
+    "shader-context": {
+      "patterns": [
+        {
+          "match": "^\\s*\\b(uniform|buffer|texture|shared|input|output)\\b(?:\\s+(readonly|writeonly)\\b)?",
+          "captures": {
+            "1": { "name": "storage.type.shader-resource.hydro" },
+            "2": { "name": "storage.modifier.access.hydro" }
+          }
+        },
+        {
+          "name": "keyword.other.shader-attr.hydro",
+          "match": "(?<![A-Za-z0-9_.])(?:local|max_vregs|address|align)(?=\\s*=)"
+        },
+        {
+          "name": "keyword.control.directive.hydro",
+          "match": "^\\s*align(?=\\s+[0-9])"
+        },
+        {
+          "name": "keyword.other.shader-attr.hydro",
+          "match": "(?<![A-Za-z0-9_.])fast_fma(?![A-Za-z0-9_])"
+        },
+        {
+          "match": "(@)\\s*(in_pos|in_col|in_uv|instance_id|clip_pos|varyings|mrt0)(?![A-Za-z0-9_])",
+          "captures": {
+            "1": { "name": "keyword.operator.binding.hydro" },
+            "2": { "name": "support.constant.shader-semantic.hydro" }
+          }
+        },
+        {
+          "name": "variable.language.shader-sys.hydro",
+          "match": "(?<![A-Za-z0-9_.])(?:global_id|local_id|wg_id)(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "support.constant.gpu.hydro",
+          "match": "(?<![A-Za-z0-9_.])(?:adreno_a7xx|amd_rdna2|amd_rdna3|spirv10|shader_ir)(?![A-Za-z0-9_])"
+        }
+      ]
+    },
+    "target-abi-gpu": {
+      "patterns": [
+        {
+          "match": "(?<![A-Za-z0-9_.])(sysv_x64|win64_x64|darwin_x64|aapcs64|win64_a64|darwin_a64)(:)(r(?:1[0-5]|[89])|[re]?[abcd]x|[re]?[sb]p|[re]?[sd]i|x(?:30|[12]?[0-9]))(?![A-Za-z0-9_])",
+          "captures": {
+            "1": { "name": "support.constant.abi.hydro" },
+            "2": { "name": "punctuation.separator.colon.hydro" },
+            "3": { "name": "variable.other.register.hydro" }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_.])(target)(\\.)(arch|abi|gpu)(?![A-Za-z0-9_])",
+          "captures": {
+            "1": { "name": "variable.language.target.hydro" },
+            "2": { "name": "punctuation.accessor.hydro" },
+            "3": { "name": "support.constant.target.hydro" }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_.])(abi)(\\.)(arg[0-7]|ret[01]|farg[0-7]|fret[01]|s[0-9]|fs[0-9]|t[01]|lr|volatile_gp|volatile|callee_saved_gp|callee_saved_vec)(?![A-Za-z0-9_])",
+          "captures": {
+            "1": { "name": "support.class.abi.hydro" },
+            "2": { "name": "punctuation.accessor.hydro" },
+            "3": { "name": "variable.other.register.abi.hydro" }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_.])(abi)(\\.)(SHADOW_SIZE|STACK_ALIGN|PTR_SIZE|LONG_SIZE|INT_ARGS|FP_ARGS|RED_ZONE|IS_WINDOWS|IS_LP64)(?![A-Za-z0-9_])",
+          "captures": {
+            "1": { "name": "support.class.abi.hydro" },
+            "2": { "name": "punctuation.accessor.hydro" },
+            "3": { "name": "support.constant.abi.hydro" }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_.])(gpu)(\\.)(target|SHADER_ALIGN|TEX_PITCH_ALIGN|DEPTH_ALIGN|MIN_BUF_ALIGN|WAVE_SIZE|MAX_WG_SIZE|TEX_SLOT_BYTES|IS_AMD|IS_ADRENO|IS_SPIRV|TARGET_ID)(?![A-Za-z0-9_])",
+          "captures": {
+            "1": { "name": "support.class.gpu.hydro" },
+            "2": { "name": "punctuation.accessor.hydro" },
+            "3": { "name": "support.constant.gpu.hydro" }
+          }
+        }
+      ]
+    },
+    "types": {
+      "name": "storage.type.primitive.hydro",
+      "match": "(?<![A-Za-z0-9_.])(?:bool|u8|u16|u32|u64|i8|i16|i32|i64|usize|isize|f32|f64|u32x[234]|i32x[234]|f32x[234]|texture2d)(?![A-Za-z0-9_])"
+    },
+    "builtins": {
+      "name": "support.function.builtin.hydro",
+      "match": "(?<![A-Za-z0-9_.])(?:sizeof|alignof|offsetof|divrem_[us]|shl_mask|shr_mask|sar_mask|select|fma|fnma|min|max|clamp|abs|floor|fract|sqrt|rsqrt|rcp|sin_turn|cos_turn|sin|cos|exp2|log2|dot|ddx|ddy|sample2d|barrier|atomic_add32|pack_f16|unpack_f16)(?=\\s*\\()"
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.flow.hydro",
+          "match": "(?<![A-Za-z0-9_.])(?:if|then|else|elseif|while|for|in|do|end|match|when|break|continue|return)(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "keyword.operator.logical.hydro",
+          "match": "(?<![A-Za-z0-9_.])(?:and|or|not)(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "keyword.operator.cast.hydro",
+          "match": "(?<![A-Za-z0-9_.])as(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "storage.type.local.hydro",
+          "match": "(?<![A-Za-z0-9_.])local(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "storage.modifier.const.hydro",
+          "match": "(?<![A-Za-z0-9_.])const(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "storage.modifier.linkage.hydro",
+          "match": "(?<![A-Za-z0-9_.])(?:export|extern)(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "keyword.control.import.hydro",
+          "match": "(?<![A-Za-z0-9_.])import(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "keyword.control.directive.hydro",
+          "match": "(?<![A-Za-z0-9_.])(?:emit|region|pin|shader|asm)(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "storage.type.hydro",
+          "match": "(?<![A-Za-z0-9_.])(?:function|struct|enum)(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "constant.language.boolean.hydro",
+          "match": "(?<![A-Za-z0-9_.])(?:true|false)(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "constant.language.null.hydro",
+          "match": "(?<![A-Za-z0-9_.])nil(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "variable.language.self.hydro",
+          "match": "(?<![A-Za-z0-9_.])self(?![A-Za-z0-9_])"
+        }
+      ]
+    },
+    "calls": {
+      "patterns": [
+        {
+          "match": "(:)\\s*([A-Za-z_][A-Za-z0-9_]*)(?=\\s*\\()",
+          "captures": {
+            "1": { "name": "punctuation.accessor.method.hydro" },
+            "2": { "name": "entity.name.function.call.hydro" }
+          }
+        },
+        {
+          "match": "([A-Za-z_][A-Za-z0-9_]*)(?=\\s*\\()",
+          "captures": {
+            "1": { "name": "entity.name.function.call.hydro" }
+          }
+        }
+      ]
+    },
+    "enum-shorthand": {
+      "match": "(?<![A-Za-z0-9_)\\]])(\\.)([A-Za-z_][A-Za-z0-9_]*)\\b",
+      "captures": {
+        "1": { "name": "punctuation.accessor.hydro" },
+        "2": { "name": "constant.other.enum.hydro" }
+      }
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.float.hex.hydro",
+          "match": "(?<![A-Za-z0-9_])0[xX][0-9A-Fa-f][0-9A-Fa-f_]*(?:\\.[0-9A-Fa-f_]*)?[pP][+-]?[0-9][0-9_]*\\b"
+        },
+        {
+          "name": "constant.numeric.hex.hydro",
+          "match": "(?<![A-Za-z0-9_])0[xX][0-9A-Fa-f][0-9A-Fa-f_]*\\b"
+        },
+        {
+          "name": "constant.numeric.binary.hydro",
+          "match": "(?<![A-Za-z0-9_])0[bB][01][01_]*\\b"
+        },
+        {
+          "name": "constant.numeric.float.decimal.hydro",
+          "match": "(?<![A-Za-z0-9_.])[0-9][0-9_]*(?:\\.[0-9][0-9_]*(?:[eE][+-]?[0-9][0-9_]*)?|[eE][+-]?[0-9][0-9_]*)\\b"
+        },
+        {
+          "name": "constant.numeric.integer.decimal.hydro",
+          "match": "(?<![A-Za-z0-9_.])[0-9][0-9_]*\\b"
+        }
+      ]
+    },
+    "constants": {
+      "name": "constant.other.hydro",
+      "match": "\\b[A-Z][A-Z0-9_]+\\b"
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.range.hydro",
+          "match": "\\.\\.<|\\.\\.0|\\.\\."
+        },
+        {
+          "name": "keyword.operator.deref.hydro",
+          "match": "\\.\\*"
+        },
+        {
+          "name": "keyword.operator.comparison.hydro",
+          "match": "==|~=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.assignment.hydro",
+          "match": "<<=|>>=|\\+=|-=|\\*=|&=|\\|=|\\^=|="
+        },
+        {
+          "name": "keyword.operator.arithmetic.hydro",
+          "match": "<<|>>|[+\\-*/%&|^~]"
+        },
+        {
+          "name": "keyword.operator.binding.hydro",
+          "match": "@"
+        }
+      ]
+    }
+  }
+}
