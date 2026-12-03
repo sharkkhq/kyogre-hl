@@ -11,11 +11,13 @@
     { "include": "#struct-block" },
     { "include": "#enum-block" },
     { "include": "#contract-block" },
+    { "include": "#shader-block" },
     { "include": "#dll-import-block" },
     { "include": "#frame-header" },
     { "include": "#region-header" },
     { "include": "#conditional-directives" },
     { "include": "#module-directives" },
+    { "include": "#emit-line" },
     { "include": "#layout-directives" },
     { "include": "#mechanical-line" },
     { "include": "#instruction-line" },
@@ -195,6 +197,98 @@
         { "include": "#operators" }
       ]
     },
+    "shader-block": {
+      "begin": "(?i)^\\s*\\b(shader)\\s+(compute|vertex|fragment)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+      "beginCaptures": {
+        "1": { "name": "storage.type.shader.kyogre" },
+        "2": { "name": "keyword.other.shader-stage.kyogre" },
+        "3": { "name": "entity.name.function.shader.kyogre" }
+      },
+      "end": "(?i)^\\s*\\b(end)\\b",
+      "endCaptures": {
+        "1": { "name": "keyword.control.end.kyogre" }
+      },
+      "patterns": [
+        { "include": "#shader-body" }
+      ]
+    },
+    "shader-nested-block": {
+      "begin": "(?i)^\\s*\\b(if|while)\\b(?!\\s*:)",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.flow.kyogre" }
+      },
+      "end": "(?i)^\\s*\\b(end)\\b",
+      "endCaptures": {
+        "1": { "name": "keyword.control.end.kyogre" }
+      },
+      "patterns": [
+        { "include": "#shader-body" }
+      ]
+    },
+    "shader-body": {
+      "patterns": [
+        { "include": "#shader-nested-block" },
+        { "include": "#comments" },
+        {
+          "name": "keyword.other.shader-attr.kyogre",
+          "match": "(?i)(?<![A-Za-z0-9_.])(?:local|shared)(?=\\s*=)"
+        },
+        {
+          "match": "(?i)^\\s*\\b(buffer|uniform|texture)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "storage.type.shader-resource.kyogre" },
+            "2": { "name": "variable.other.shader-resource.kyogre" }
+          }
+        },
+        {
+          "name": "storage.type.let.kyogre",
+          "match": "(?<![A-Za-z0-9_.])let(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "keyword.control.flow.kyogre",
+          "match": "(?<![A-Za-z0-9_.])(?:then|else|elseif|do|barrier|end_shader)(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "support.function.shader-mem.kyogre",
+          "match": "(?<![A-Za-z0-9_.])(?:load32|store32|load_shared32|store_shared32|atomic_add32)(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "storage.type.primitive.kyogre",
+          "match": "(?<![A-Za-z0-9_.])(?:u32|f32|s32)(?![A-Za-z0-9_])"
+        },
+        {
+          "match": "(?<![A-Za-z0-9_.])(local_id|wg_id|global_id)(\\.)([xyz])(?![A-Za-z0-9_])",
+          "captures": {
+            "1": { "name": "variable.language.shader-sys.kyogre" },
+            "2": { "name": "punctuation.accessor.kyogre" },
+            "3": { "name": "variable.other.member.kyogre" }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_.])(in_pos|in_col|in_uv)(\\.)([xyzw])(?![A-Za-z0-9_])",
+          "captures": {
+            "1": { "name": "variable.language.shader-sys.kyogre" },
+            "2": { "name": "punctuation.accessor.kyogre" },
+            "3": { "name": "variable.other.member.kyogre" }
+          }
+        },
+        {
+          "name": "variable.language.shader-sys.kyogre",
+          "match": "(?<![A-Za-z0-9_.])instance_id(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "support.function.shader.kyogre",
+          "match": "(?<![A-Za-z0-9_.])(?:fadd|fsub|fmul|fmin|fmax|fma|fnma|fneg|fabs|frcp|frsq|fsqrt|ffloor|ffract|fsin_turn|fcos_turn|fsin|fcos|fexp2|flog2|sel|f16_lo|f16_hi|pack_f16|ddx|ddy|cmp|u32_to_f32|f32_to_u32|s32_to_f32|f32_to_s32|bary_last|bary|sample2d)(?=\\s*\\()"
+        },
+        {
+          "name": "variable.other.register.shader.kyogre",
+          "match": "(?<![A-Za-z0-9_.])v(?:12[0-7]|1[01][0-9]|[1-9]?[0-9])(?![A-Za-z0-9_])"
+        },
+        { "include": "#numbers" },
+        { "include": "#constants" },
+        { "include": "#operators" }
+      ]
+    },
     "dll-import-block": {
       "begin": "(?i)^\\s*\\b(dll_import)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(,)",
       "beginCaptures": {
@@ -354,6 +448,35 @@
             "2": { "name": "entity.name.function.alias.kyogre" }
           }
         }
+      ]
+    },
+    "emit-line": {
+      "begin": "(?i)^\\s*(?:(?:(\\.[A-Za-z_][A-Za-z0-9_]*)|([A-Za-z_][A-Za-z0-9_]*))(:)(?!32\\b)\\s*)?(emit)\\b(?!\\s*(?:[+\\-&|*~]?=|<<=|>>=|>>>=|:=|:))",
+      "beginCaptures": {
+        "1": { "name": "entity.name.label.local.kyogre" },
+        "2": { "name": "entity.name.function.label.kyogre" },
+        "3": { "name": "punctuation.separator.colon.kyogre" },
+        "4": { "name": "keyword.control.directive.kyogre" }
+      },
+      "end": "$",
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#abi-gpu-symbols" },
+        {
+          "name": "keyword.control.directive.kyogre",
+          "match": "(?i)(?<![A-Za-z0-9_.])as(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "support.constant.gpu.kyogre",
+          "match": "(?i)(?<![A-Za-z0-9_.])(?:adreno_a7xx|amd_rdna2|amd_rdna3|spirv10|shader_ir)(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "keyword.other.shader-attr.kyogre",
+          "match": "(?i)(?<![A-Za-z0-9_.])meta(?=\\s*=)"
+        },
+        { "include": "#numbers" },
+        { "include": "#constants" },
+        { "include": "#operators" }
       ]
     },
     "layout-directives": {
